@@ -1,10 +1,19 @@
 # Auto-attach to tmux (đặt trên cùng, trước p10k instant prompt)
-if [[ -z "$TMUX" ]] && [[ -t 0 && -t 1 ]] \
-   && { [[ -n "$SSH_CONNECTION" ]] || [[ -n "$WSL_DISTRO_NAME" ]]; } \
-   && [[ "$TERM_PROGRAM" != "vscode" ]] \
-   && (( $+commands[tmux] )); then
+_want_tmux() {
+  [[ -z "$TMUX" && -t 0 && -t 1 ]] || return 1
+  (( $+commands[tmux] ))           || return 1
+  # Bỏ qua VS Code và Warp (Warp local, hoặc Warp gửi qua SSH bằng LC_TERMINAL)
+  [[ "$TERM_PROGRAM" == (vscode|WarpTerminal) ]] && return 1
+  [[ "$LC_TERMINAL" == "WarpTerminal" ]]          && return 1
+  [[ -n "$SSH_CONNECTION" || -n "$WSL_DISTRO_NAME" ]]
+}
+if _want_tmux; then
   exec tmux new-session -A -s 0
 fi
+unfunction _want_tmux
+
+# Khi đang ở Warp mà cần session cũ thì gõ tay
+alias ta='tmux new-session -A -s 0'
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
