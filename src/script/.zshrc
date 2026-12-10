@@ -1,5 +1,8 @@
-# Auto-attach to tmux (Phải đặt trên cùng, trước p10k instant prompt)
-if [[ -z "$TMUX" ]] && [[ -n "$SSH_CONNECTION" ]] && [[ -t 0 ]] && [[ -t 1 ]]; then
+# Auto-attach to tmux (đặt trên cùng, trước p10k instant prompt)
+if [[ -z "$TMUX" ]] && [[ -t 0 && -t 1 ]] \
+   && { [[ -n "$SSH_CONNECTION" ]] || [[ -n "$WSL_DISTRO_NAME" ]]; } \
+   && [[ "$TERM_PROGRAM" != "vscode" ]] \
+   && (( $+commands[tmux] )); then
   exec tmux new-session -A -s 0
 fi
 
